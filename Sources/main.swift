@@ -110,6 +110,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         false
     }
 
+    /// 切到别的 App 时自动关闭主窗口。
+    /// 必须用 App 级失焦（applicationDidResignActive），不能用窗口级 windowDidResignKey：
+    /// 设置 sheet、目录选择面板（NSOpenPanel）、覆盖确认（NSAlert）都属于本 App，
+    /// 只会让主窗口失去 key 状态、App 仍是活跃状态，用窗口级回调会把弹窗一起误关。
+    /// 关窗走 windowWillClose，清洁键盘模式下会自动解除全局键盘拦截。
+    func applicationDidResignActive(_ notification: Notification) {
+        guard let window, window.isVisible else { return }
+        dayfluxStatusLog("App 失焦 → 自动关闭主窗口")
+        window.close()
+    }
+
     /// 从启动台 / 访达再次打开时，直接显示主窗口，
     /// 与左键点击菜单栏图标的行为一致。
     func applicationShouldHandleReopen(_ sender: NSApplication,
